@@ -6,7 +6,6 @@ Live at <https://mco.dev/mcd/> (unlisted), in French by default, with an English
 - Hover over a CD for a preview, click it for details and a Spotify player.
 - Drag a CD to move it, or press and hold first on a touch screen. With the keyboard,
   arrows move between CDs and Alt + arrows move the CD. The order is saved in the browser.
-- CDs on the top ledge show their covers.
 
 Static files, no build step. `cds.js` is the collection; its header explains the fields.
 Serve the folder with any web server, such as `python3 -m http.server`.

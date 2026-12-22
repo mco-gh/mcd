@@ -1,9 +1,9 @@
-// Migal's CDs, in the order they stand on her shelves (0 is the ledge on top).
+// Migal's CDs, in the order they stand on her shelves (1 to 4 are the left bookcase, 5 to 8 the right).
 // match: exact = the same album is on Spotify; close = the nearest album found, named in
 // foundTitle/foundArtist; none = not found; blank = home-burned disc or blank CD-R.
 // tracks and minutes describe the Spotify album. ids are saved in visitors' browsers: never reuse one.
 export const CDS = [
-  {"id": 1, "shelf": 0, "artist": "Bob Marley & The Wailers", "title": "Natural Mystic: The Legend Lives On", "genre": "reggae", "match": "exact", "spotify": "4EFDM5bjlaF1xx3sNjutFE", "cover": "2472544246a04774b4a4fd4a", "color": "#002850", "tracks": 16, "minutes": 59, "year": 1995},
+  {"id": 1, "shelf": 1, "artist": "Bob Marley & The Wailers", "title": "Natural Mystic: The Legend Lives On", "genre": "reggae", "match": "exact", "spotify": "4EFDM5bjlaF1xx3sNjutFE", "cover": "2472544246a04774b4a4fd4a", "color": "#002850", "tracks": 16, "minutes": 59, "year": 1995},
   {"id": 2, "shelf": 1, "artist": "Gipsy Kings", "title": "Allegria", "genre": "world", "match": "exact", "spotify": "7HyFsfldvhFh1RjN2D5Ocq", "cover": "b2aa66f8414cd4512830d2e7", "color": "#9f0000", "tracks": 10, "minutes": 35, "year": 1982},
   {"id": 3, "shelf": 1, "artist": "Piotr Ziętara", "title": "Sax Melody", "genre": "jazz", "match": "none"},
   {"id": 4, "shelf": 1, "artist": "Bab El West", "title": "Douar", "genre": "world", "match": "exact", "spotify": "40eE1xe3czqkSZdgwNr7P5", "cover": "72f2aadc71768067d4b68ae8", "color": "#4f5642", "tracks": 10, "minutes": 41, "year": 2017},

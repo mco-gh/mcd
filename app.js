@@ -6,7 +6,7 @@ const TEXT = {
     howMouse: 'Survoler un CD pour un aperçu, cliquer pour l’écouter, le glisser pour le ranger ailleurs.',
     howTouch: 'Toucher un CD pour l’écouter ; appuyer longuement puis glisser pour le ranger ailleurs.',
     reset: 'Rétablir l’ordre d’origine', resetDone: 'Ordre d’origine rétabli', undo: 'Annuler', made: 'Fait avec ❤️ par',
-    shelves: ['À l’honneur', 'En haut à gauche', 'Au milieu à gauche', 'Plus bas à gauche', 'Tout en bas à gauche', 'En haut à droite', 'Au milieu à droite', 'En bas à droite, rangée du haut', 'En bas à droite, rangée du bas'],
+    shelves: ['En haut à gauche', 'Au milieu à gauche', 'Plus bas à gauche', 'Tout en bas à gauche', 'En haut à droite', 'Au milieu à droite', 'En bas à droite, rangée du haut', 'En bas à droite, rangée du bas'],
     genres: { reggae: 'Reggae', world: 'Musiques du monde', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'Chanson', soul: 'Soul et funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Bande originale', classical: 'Classique', cdr: 'Disque gravé ou vierge' },
     tracks: n => `${n} titre${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
     closeTip: 'Album proche sur Spotify', noneTip: 'Pas trouvé sur Spotify', blankTip: 'Contenu inconnu',
@@ -29,7 +29,7 @@ const TEXT = {
     howMouse: 'Hover over a CD for a preview, click to listen, drag it to put it somewhere else.',
     howTouch: 'Tap a CD to listen; press and hold, then drag, to put it somewhere else.',
     reset: 'Restore original order', resetDone: 'Original order restored', undo: 'Undo', made: 'Made with ❤️ by',
-    shelves: ['On display', 'Upper left', 'Middle left', 'Lower left', 'Bottom left', 'Upper right', 'Middle right', 'Lower right, top row', 'Lower right, bottom row'],
+    shelves: ['Upper left', 'Middle left', 'Lower left', 'Bottom left', 'Upper right', 'Middle right', 'Lower right, top row', 'Lower right, bottom row'],
     genres: { reggae: 'Reggae', world: 'World music', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'French chanson', soul: 'Soul and funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Soundtrack', classical: 'Classical', cdr: 'Burned or blank disc' },
     tracks: n => `${n} track${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
     closeTip: 'Similar album on Spotify', noneTip: 'Not found on Spotify', blankTip: 'Contents unknown',
@@ -62,7 +62,7 @@ let lang = load('mcd-lang') === 'en' ? 'en' : 'fr';
 let t = TEXT[lang];
 
 /* ---------- Order ---------- */
-const original = () => TEXT.fr.shelves.map((_, s) => CDS.filter(c => c.shelf === s).map(c => c.id));
+const original = () => TEXT.fr.shelves.map((_, s) => CDS.filter(c => c.shelf === s + 1).map(c => c.id));
 function savedOrder() {
   let saved; try { saved = JSON.parse(load('mcd-order')); } catch {}
   const base = original();
@@ -89,25 +89,22 @@ function cdEl(cd) {
   li.dataset.id = cd.id;
   li.style.setProperty('--c', color(cd));
   const who = cd.artist && cd.artist !== cd.title ? `<b>${esc(cd.artist)}</b>` : '';
-  const art = cd.cover ? ` style="background-image:url(${coverUrl(cd, 300)})"` : '';
-  li.innerHTML = `<button type="button" aria-label="${esc(nameOf(cd))}"><span class="spine">${who}<i>${esc(cd.title)}</i></span><span class="cover"${art}>${cd.cover ? '' : esc(nameOf(cd))}</span></button>`;
+  li.innerHTML = `<button type="button" aria-label="${esc(nameOf(cd))}"><span class="spine">${who}<i>${esc(cd.title)}</i></span></button>`;
   return li;
 }
 function shelfEl(s, ids) {
   const el = document.createElement('section');
-  el.className = s ? 'shelf' : 'shelf ledge';
+  el.className = 'shelf';
   el.innerHTML = `<h2 id="s${s}"></h2><ul class="row" role="list" aria-labelledby="s${s}"></ul>`;
   el.lastChild.append(...ids.map(id => cdEl(byId.get(id))));
-  // The ledge's name goes under it, the other names on the plank above each shelf.
-  if (!s) el.append(el.firstChild);
   return el;
 }
 function render(order) {
   const shelves = order.map((ids, s) => shelfEl(s, ids));
-  const cases = [shelves.slice(1, 5), shelves.slice(5)].map(list => {
+  const cases = [shelves.slice(0, 4), shelves.slice(4)].map(list => {
     const c = document.createElement('div'); c.className = 'case'; c.append(...list); return c;
   });
-  $('#shelves').replaceChildren(shelves[0], ...cases);
+  $('#shelves').replaceChildren(...cases);
   labelShelves();
   saveOrder();
 }
