@@ -2,10 +2,15 @@ import { CDS } from './cds.js';
 
 const TEXT = {
   fr: {
-    title: 'Les CD de Migal', lede: `${CDS.length} CD, rangés comme à la maison.`,
+    title: 'La musique de Migal', lede: n => `${n} CD, rangés comme à la maison.`,
     howMouse: 'Survoler un CD pour un aperçu, cliquer pour l’écouter, le glisser pour le ranger ailleurs.',
     howTouch: 'Toucher un CD pour l’écouter ; appuyer longuement puis glisser pour le ranger ailleurs.',
-    reset: 'Rétablir l’ordre d’origine', resetDone: 'Ordre d’origine rétabli', undo: 'Annuler', made: 'Fait avec ❤️ par',
+    reset: 'Rétablir l’ordre d’origine', resetDone: 'Ordre d’origine rétabli', rename: 'Renommer l’étagère', shelfName: 'Nom de l’étagère',
+    add: 'Ajouter un CD', addDo: 'Ajouter', added: n => `${n} : ajouté`, remove: 'Retirer ce CD', removed: n => `${n} : retiré`,
+    link: 'Lien de l’album sur Spotify', linkHint: 'Dans Spotify : ⋯ → Partager → Copier le lien. Sans lien, indiquer simplement le titre.',
+    artist: 'Artiste', cdTitle: 'Titre', looking: 'Recherche de l’album…', foundIt: n => `Album trouvé : ${n}`,
+    badLink: 'Ce n’est pas un lien d’album Spotify (open.spotify.com/album/…).', noAlbum: 'Spotify n’a pas répondu pour cet album. Vérifier le lien, ou l’effacer et indiquer le titre.', needTitle: 'Indiquer un lien ou un titre.',
+    gone: 'CD retirés', restore: 'Remettre', undo: 'Annuler', made: 'Fait avec ❤️ par',
     shelves: ['En haut à gauche', 'Au milieu à gauche', 'Plus bas à gauche', 'Tout en bas à gauche', 'En haut à droite', 'Au milieu à droite', 'En bas à droite, rangée du haut', 'En bas à droite, rangée du bas'],
     genres: { reggae: 'Reggae', world: 'Musiques du monde', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'Chanson', soul: 'Soul et funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Bande originale', classical: 'Classique', cdr: 'Disque gravé ou vierge' },
     tracks: n => `${n} titre${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
@@ -25,10 +30,15 @@ const TEXT = {
     moved: (t, s, p, n) => `${t} : ${s}, position ${p} sur ${n}`, cancelled: 'Déplacement annulé',
   },
   en: {
-    title: 'Migal’s CDs', lede: `${CDS.length} CDs, shelved just like at home.`,
+    title: 'Migal’s Music', lede: n => `${n} CDs, shelved just like at home.`,
     howMouse: 'Hover over a CD for a preview, click to listen, drag it to put it somewhere else.',
     howTouch: 'Tap a CD to listen; press and hold, then drag, to put it somewhere else.',
-    reset: 'Restore original order', resetDone: 'Original order restored', undo: 'Undo', made: 'Made with ❤️ by',
+    reset: 'Restore original order', resetDone: 'Original order restored', rename: 'Rename shelf', shelfName: 'Shelf name',
+    add: 'Add a CD', addDo: 'Add', added: n => `${n}: added`, remove: 'Remove this CD', removed: n => `${n}: removed`,
+    link: 'Spotify album link', linkHint: 'In Spotify: ⋯ → Share → Copy link. Without a link, just enter the title.',
+    artist: 'Artist', cdTitle: 'Title', looking: 'Looking up the album…', foundIt: n => `Album found: ${n}`,
+    badLink: 'That isn’t a Spotify album link (open.spotify.com/album/…).', noAlbum: 'Spotify didn’t answer for this album. Check the link, or clear it and enter the title.', needTitle: 'Enter a link or a title.',
+    gone: 'Removed CDs', restore: 'Put back', undo: 'Undo', made: 'Made with ❤️ by',
     shelves: ['Upper left', 'Middle left', 'Lower left', 'Bottom left', 'Upper right', 'Middle right', 'Lower right, top row', 'Lower right, bottom row'],
     genres: { reggae: 'Reggae', world: 'World music', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'French chanson', soul: 'Soul and funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Soundtrack', classical: 'Classical', cdr: 'Burned or blank disc' },
     tracks: n => `${n} track${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
@@ -50,25 +60,47 @@ const TEXT = {
 };
 const PAPER = ['#e8dcc4', '#d9c9b4', '#e3d3cf', '#cfd6cb'];
 const $ = s => document.querySelector(s);
-const byId = new Map(CDS.map(c => [c.id, c]));
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const load = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const loadJson = (k, fallback) => { try { return JSON.parse(load(k)) ?? fallback; } catch { return fallback; } };
 const save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const coverUrl = (cd, size) => `https://i.scdn.co/image/${size > 300 ? 'ab67616d0000b273' : 'ab67616d00001e02'}${cd.cover}`;
 const color = cd => cd.color ?? (cd.match === 'blank' ? '#d5d6d6' : PAPER[cd.id % PAPER.length]);
+const light = hex => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+// A spine is printed in its cover's edge colour, with the artist in the cover's accent colour if that stays readable.
+function printOf(cd) {
+  const paper = cd.edge ?? color(cd);
+  const ink = contrast(paper, '#ffffff') > contrast(paper, '#14110f') ? '#ffffff' : '#14110f';
+  const accent = cd.color && contrast(paper, cd.color) >= 4.5 ? cd.color : ink;
+  const font = cd.match === 'blank' ? 'hand' : cd.genre === 'classical' ? 'serif' : ['sans', 'narrow', 'tall', 'round', 'serif', 'narrow', 'round'][cd.id * 5 % 7];
+  return { paper, ink, accent, font };
+}
 const nameOf = cd => cd.artist && cd.artist !== cd.title ? `${cd.artist}, ${cd.title}` : cd.title;
 
 let lang = load('mcd-lang') === 'en' ? 'en' : 'fr';
 let t = TEXT[lang];
 
+/* ---------- Her changes, kept in this browser ----------
+   mcd-order: CD ids per shelf; mcd-names: shelf names by position; mcd-added: CDs she
+   added, shaped like those in cds.js; mcd-removed: ids of CDs taken off the shelves. */
+const list = k => { const v = loadJson(k, []); return Array.isArray(v) ? v : []; };
+const names = { ...loadJson('mcd-names', {}) };
+let added = list('mcd-added').filter(c => c && Number.isFinite(c.id) && typeof c.title === 'string'
+  && (!c.spotify || /^\w{22}$/.test(c.spotify)) && (!c.cover || /^[0-9a-f]{24}$/.test(c.cover)) && (!c.edge || /^#[0-9a-f]{6}$/.test(c.edge)));
+const removed = new Set(list('mcd-removed'));
+const byId = new Map([...CDS, ...added].map(c => [c.id, c]));
+const saveCds = () => { save('mcd-added', added.length ? JSON.stringify(added) : null); save('mcd-removed', removed.size ? JSON.stringify([...removed]) : null); };
+const shelfName = s => (typeof names[s] === 'string' && names[s]) || t.shelves[s];
+
 /* ---------- Order ---------- */
-const original = () => TEXT.fr.shelves.map((_, s) => CDS.filter(c => c.shelf === s + 1).map(c => c.id));
+const original = () => TEXT.fr.shelves.map((_, s) => [...byId.values()].filter(c => c.shelf === s + 1 && !removed.has(c.id)).map(c => c.id));
 function savedOrder() {
   let saved; try { saved = JSON.parse(load('mcd-order')); } catch {}
   const base = original();
   if (!Array.isArray(saved)) return base;
   const seen = new Set();
-  const order = base.map((_, s) => (Array.isArray(saved[s]) ? saved[s] : []).filter(id => byId.has(id) && !seen.has(id) && seen.add(id)));
+  const order = base.map((_, s) => (Array.isArray(saved[s]) ? saved[s] : []).filter(id => byId.has(id) && !removed.has(id) && !seen.has(id) && seen.add(id)));
   // CDs added to the collection since this browser last saved go to their own shelf.
   base.forEach((ids, s) => ids.forEach(id => { if (!seen.has(id)) order[s].push(id); }));
   return order;
@@ -80,16 +112,18 @@ function saveOrder() {
   const changed = now !== JSON.stringify(original());
   save('mcd-order', changed ? now : null);
   $('#reset').hidden = !changed;
+  $('#lede').textContent = t.lede(document.querySelectorAll('.cd').length);
 }
 
 /* ---------- Shelves ---------- */
 function cdEl(cd) {
   const li = document.createElement('li');
-  li.className = `cd is-${cd.match}`;
+  const print = printOf(cd);
+  li.className = `cd is-${cd.match} f-${print.font}`;
   li.dataset.id = cd.id;
-  li.style.setProperty('--c', color(cd));
+  for (const k of ['paper', 'ink', 'accent']) li.style.setProperty(`--${k}`, print[k]);
   const who = cd.artist && cd.artist !== cd.title ? `<b>${esc(cd.artist)}</b>` : '';
-  li.innerHTML = `<button type="button" aria-label="${esc(nameOf(cd))}"><span class="spine">${who}<i>${esc(cd.title)}</i></span></button>`;
+  li.innerHTML = `<button type="button" aria-label="${esc(nameOf(cd))}"><span class="spine">${who}<i>${esc(cd.title)}</i>${cd.year ? `<small>${cd.year}</small>` : ''}</span></button>`;
   return li;
 }
 function shelfEl(s, ids) {
@@ -108,7 +142,23 @@ function render(order) {
   labelShelves();
   saveOrder();
 }
-const labelShelves = () => t.shelves.forEach((name, s) => { $(`#s${s}`).textContent = name; });
+const labelShelves = () => t.shelves.forEach((_, s) => { $(`#s${s}`).innerHTML = `<button type="button" class="name" title="${t.rename}">${esc(shelfName(s))}</button>`; });
+function rename(s) {
+  const h2 = $(`#s${s}`), input = document.createElement('input');
+  input.className = 'name'; input.maxLength = 40; input.value = shelfName(s); input.placeholder = t.shelves[s]; input.ariaLabel = t.shelfName;
+  h2.replaceChildren(input); input.focus(); input.select();
+  let done = false;
+  const finish = (keep, refocus) => {
+    if (done) return; done = true;
+    // An empty name, or the built-in one, goes back to the name that follows the language.
+    const name = input.value.trim();
+    if (keep) { if (name && name !== t.shelves[s]) names[s] = name; else delete names[s]; save('mcd-names', Object.keys(names).length ? JSON.stringify(names) : null); }
+    labelShelves();
+    if (refocus) h2.firstChild.focus();
+  };
+  input.onblur = () => finish(true);
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) finish(true, true); else if (e.key === 'Escape') finish(false, true); };
+}
 
 function setLang(next) {
   lang = next; t = TEXT[lang];
@@ -121,7 +171,7 @@ function setLang(next) {
 /* ---------- Hover preview ---------- */
 const tip = $('#tip');
 function facts(cd) {
-  return [t.genres[cd.genre], cd.year, cd.match === 'exact' && t.tracks(cd.tracks), cd.match === 'exact' && t.time(cd.minutes)].filter(Boolean).join(' · ');
+  return [t.genres[cd.genre], cd.year, cd.match === 'exact' && cd.tracks && t.tracks(cd.tracks), cd.match === 'exact' && cd.minutes && t.time(cd.minutes)].filter(Boolean).join(' · ');
 }
 function showTip(li) {
   if (drag || $('#card').open) return;
@@ -166,13 +216,14 @@ async function startPlayer(box, album) {
     if (box.isConnected) box.innerHTML = `<iframe title="${t.player}" src="https://open.spotify.com/embed/album/${album}" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
   }
 }
+const shelfOptions = () => t.shelves.map((_, s) => `<option value="${s}">${esc(shelfName(s))}</option>`).join('');
 function openCard(li) {
   hideTip();
   const cd = byId.get(+li.dataset.id);
   const link = cd.spotify ? `https://open.spotify.com/album/${cd.spotify}` : `https://open.spotify.com/search/${encodeURIComponent([...new Set([cd.artist, cd.title])].filter(Boolean).join(' '))}`;
   const note = {
     close: `${t.closeNote} <strong>${esc(cd.foundTitle ?? '')}</strong>, ${esc(cd.foundArtist ?? '')} (${t.tracks(cd.tracks)}, ${t.time(cd.minutes)}).`,
-    none: t.noneNote, blank: t.blankNote,
+    none: cd.added ? '' : t.noneNote, blank: t.blankNote,
   }[cd.match];
   card.style.setProperty('--c', color(cd));
   card.innerHTML = `<button type="button" class="close" aria-label="${t.close}">×</button>
@@ -183,14 +234,16 @@ function openCard(li) {
         ${cd.match === 'blank' ? '' : `<a class="primary" href="${link}" target="_blank" rel="noopener">${cd.spotify ? t.open : t.search}</a>`}
       </div></div>
     ${cd.spotify ? `<div class="player"><div></div></div><label class="auto"><input type="checkbox"${autoplay() ? ' checked' : ''}> ${t.auto}</label>` : ''}
-    <div class="move"><label for="to">${t.shelf}</label><select id="to">${t.shelves.map((n, s) => `<option value="${s}">${n}</option>`).join('')}</select>
-      <button type="button" data-step="-1">← ${t.left}</button><button type="button" data-step="1">${t.right} →</button></div>`;
+    <div class="move"><label for="to">${t.shelf}</label><select id="to">${shelfOptions()}</select>
+      <button type="button" data-step="-1">← ${t.left}</button><button type="button" data-step="1">${t.right} →</button>
+      <button type="button" class="remove">${t.remove}</button></div>`;
   const sync = () => {
     card.querySelector('#to').value = rows().indexOf(li.parentElement);
     card.querySelector('[data-step="-1"]').disabled = !li.previousElementSibling;
     card.querySelector('[data-step="1"]').disabled = !li.nextElementSibling;
   };
   card.querySelector('.close').onclick = () => card.close();
+  card.querySelector('.remove').onclick = () => { card.close(); removeCd(li); };
   card.querySelector('#to').onchange = e => { place(li, rows()[e.target.value], null); sync(); };
   card.querySelectorAll('[data-step]').forEach(b => { b.onclick = () => { step(li, +b.dataset.step); sync(); }; });
   sync();
@@ -207,18 +260,20 @@ $('#how').onclick = () => {
   help.firstChild.onclick = () => help.close();
   help.showModal();
 };
-if (!('closedBy' in HTMLDialogElement.prototype)) for (const box of [card, help]) box.addEventListener('click', e => {
+if (!('closedBy' in HTMLDialogElement.prototype)) for (const box of [card, help, $('#add')]) box.addEventListener('click', e => {
   if (e.target !== box) return;
   const r = box.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
 });
 let suppressClick = false;
+main.addEventListener('click', e => { const h2 = e.target.closest('button.name')?.parentElement; if (h2) rename(+h2.id.slice(1)); });
 main.addEventListener('click', e => { const li = e.target.closest('.cd'); if (li && !suppressClick) openCard(li); });
 
 /* ---------- Moving ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Put li before ref (null: at the end) in row, and let everything slide to its new place.
 function place(li, row, ref, from) {
+  $('#toast').hidden = true; // its Undo would bring back an order from before this move
   const near = new Set([...li.parentElement.children, ...row.children, li]);
   const old = new Map([...near].map(el => [el, el === li && from ? from : el.getBoundingClientRect()]));
   row.moveBefore && li.isConnected ? row.moveBefore(li, ref) : row.insertBefore(li, ref);
@@ -228,7 +283,7 @@ function place(li, row, ref, from) {
   }
   saveOrder();
   const list = [...row.querySelectorAll('.cd')];
-  $('#live').textContent = t.moved(byId.get(+li.dataset.id).title, t.shelves[rows().indexOf(row)], list.indexOf(li) + 1, list.length);
+  $('#live').textContent = t.moved(byId.get(+li.dataset.id).title, shelfName(rows().indexOf(row)), list.indexOf(li) + 1, list.length);
 }
 function step(li, by) {
   const row = li.parentElement, sib = by < 0 ? li.previousElementSibling : li.nextElementSibling;
@@ -341,14 +396,105 @@ function drop(commit) {
 }
 
 /* ---------- Controls ---------- */
-document.querySelectorAll('.lang button').forEach(b => { b.onclick = () => { setLang(b.dataset.lang); labelShelves(); save('mcd-lang', lang); }; });
+document.querySelectorAll('.lang button').forEach(b => { b.onclick = () => { setLang(b.dataset.lang); labelShelves(); saveOrder(); save('mcd-lang', lang); }; });
 let toastTimer;
+function toast(text, undo) {
+  const el = $('#toast');
+  el.firstElementChild.textContent = text; el.hidden = false;
+  el.lastElementChild.onclick = () => { undo(); el.hidden = true; };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 8000);
+}
 $('#reset').onclick = () => {
-  const before = currentOrder(), toast = $('#toast');
+  const before = currentOrder();
   render(original());
-  toast.firstElementChild.textContent = t.resetDone; toast.hidden = false;
-  toast.lastElementChild.onclick = () => { render(before); toast.hidden = true; };
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 8000);
+  toast(t.resetDone, () => render(before));
+};
+
+/* ---------- Removing and adding ---------- */
+function removeCd(li) {
+  const cd = byId.get(+li.dataset.id), before = currentOrder(), near = li.nextElementSibling ?? li.previousElementSibling;
+  removed.add(cd.id); saveCds();
+  li.remove(); saveOrder(); near?.firstChild.focus({ preventScroll: true }); hideTip();
+  toast(t.removed(cd.title), () => { removed.delete(cd.id); saveCds(); render(before); });
+}
+// Put a CD at the end of a shelf and show where it is.
+function shelve(cd, s) {
+  const li = cdEl(cd);
+  $('#toast').hidden = true;
+  rows()[s].append(li); saveOrder();
+  li.scrollIntoView({ block: 'center', inline: 'nearest' });
+  li.firstChild.focus({ preventScroll: true });
+  $('#live').textContent = t.added(cd.title);
+}
+const albumId = text => text.match(/^\s*(?:spotify:album:|(?:https?:\/\/)?open\.spotify\.com\/(?:intl-[\w-]+\/)?album\/)(\w{22})(?![\w])/)?.[1];
+async function lookUp(id) {
+  const r = await fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/album/${id}`, { signal: AbortSignal.timeout?.(10000) });
+  if (!r.ok) throw new Error(`Spotify answered ${r.status}`);
+  const { title, thumbnail_url } = await r.json();
+  const cover = thumbnail_url?.match(/\/ab67616d0000\w{4}([0-9a-f]{24})$/)?.[1];
+  return { title, cover, edge: cover && await edgeColor(coverUrl({ cover }, 300)).catch(() => undefined) };
+}
+// The main colour down the left edge of a cover, as build/spines.mjs does for cds.js.
+async function edgeColor(url) {
+  const img = new Image(); img.crossOrigin = 'anonymous'; img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = 12; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, -3, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, bins = new Map();
+  for (let p = 0; p < d.length; p += 4) {
+    const key = `${d[p] >> 5},${d[p + 1] >> 5},${d[p + 2] >> 5}`, b = bins.get(key) ?? [0, 0, 0, 0];
+    b[0] += d[p]; b[1] += d[p + 1]; b[2] += d[p + 2]; b[3]++; bins.set(key, b);
+  }
+  const top = [...bins.values()].sort((a, b) => b[3] - a[3])[0];
+  return '#' + top.slice(0, 3).map(v => Math.round(v / top[3]).toString(16).padStart(2, '0')).join('');
+}
+$('#add-cd').onclick = () => {
+  const box = $('#add');
+  const gone = [...removed].map(id => byId.get(id)).filter(Boolean);
+  box.innerHTML = `<button type="button" class="close" aria-label="${t.close}">×</button><h2 id="add-title">${t.add}</h2>
+    <form novalidate>
+      <label>${t.link}<input name="link" inputmode="url" autocomplete="off" placeholder="https://open.spotify.com/album/…" aria-describedby="link-hint"></label>
+      <p id="link-hint" class="hint">${t.linkHint}</p>
+      <label>${t.artist}<input name="artist" maxlength="120" autocomplete="off"></label>
+      <label>${t.cdTitle}<input name="title" maxlength="160" autocomplete="off"></label>
+      <label>${t.shelf}<select name="shelf">${shelfOptions()}</select></label>
+      <p class="status" role="status"></p>
+      <button class="primary">${t.addDo}</button>
+    </form>
+    ${gone.length ? `<h3>${t.gone}</h3><ul class="gone">${gone.map(cd => `<li><span>${esc(nameOf(cd))}</span><button type="button" class="quiet" data-id="${cd.id}">${t.restore}</button></li>`).join('')}</ul>` : ''}`;
+  const form = box.querySelector('form'), f = form.elements, status = box.querySelector('.status');
+  let pending = null; // { id, album: Promise }
+  const find = () => {
+    const id = albumId(f.link.value);
+    if (!id) { pending = null; return null; }
+    if (pending?.id !== id) {
+      const mine = pending = { id, album: lookUp(id) };
+      status.textContent = t.looking;
+      mine.album.then(a => { if (pending !== mine) return; status.textContent = t.foundIt(a.title); if (!f.title.value) f.title.value = a.title; },
+        () => { if (pending === mine) { pending = null; status.textContent = t.noAlbum; } });
+    }
+    return pending;
+  };
+  f.link.oninput = () => { status.textContent = ''; find(); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const link = f.link.value.trim();
+    if (link && !albumId(link)) { status.textContent = t.badLink; f.link.focus(); return; }
+    if (!link && !f.title.value.trim()) { status.textContent = t.needTitle; f.title.focus(); return; }
+    const go = form.querySelector('.primary'); go.disabled = true;
+    try {
+      const found = link ? find() : null, album = found ? await found.album : {};
+      if (!box.open || !box.contains(form)) return;
+      const s = +f.shelf.value;
+      const cd = { id: Date.now(), shelf: s + 1, artist: f.artist.value.trim(), title: f.title.value.trim() || album.title, match: found ? 'exact' : 'none', added: true, spotify: found?.id, cover: album.cover, edge: album.edge };
+      added.push(cd); byId.set(cd.id, cd); saveCds();
+      box.close(); shelve(cd, s);
+    } catch { status.textContent = t.noAlbum; } finally { go.disabled = false; }
+  };
+  box.querySelectorAll('.gone button').forEach(b => { b.onclick = () => {
+    const cd = byId.get(+b.dataset.id); removed.delete(cd.id); saveCds(); box.close(); shelve(cd, cd.shelf - 1);
+  }; });
+  box.querySelector('.close').onclick = () => box.close();
+  box.showModal(); f.link.focus();
 };
 
 setLang(lang);

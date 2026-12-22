@@ -5,23 +5,23 @@
 <link rel="canonical" href="https://mco.dev/mcd/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Les CD de Migal</title>
+<title>La musique de Migal</title>
 <meta name="description" content="La collection de CD de Migal, à parcourir et à écouter sur Spotify.">
-<meta property="og:title" content="Les CD de Migal">
+<meta property="og:title" content="La musique de Migal">
 <meta property="og:description" content="La collection de CD de Migal, à parcourir et à écouter sur Spotify.">
 <meta name="theme-color" content="#efebe4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23b0532f'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%23efebe4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700&family=Archivo+Narrow:wght@500;700&family=Oswald:wght@400;500&family=Jost:wght@500;600&family=Libre+Baskerville&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <script type="module" src="./app.js"></script>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1 data-t="title"></h1>
-    <p class="lede" data-t="lede"></p>
+    <h1 data-t="title">La musique de Migal</h1>
+    <p class="lede" id="lede"></p>
     <p class="how how-mouse" data-t="howMouse"></p>
     <p class="how how-touch" data-t="howTouch"></p>
   </div>
@@ -31,6 +31,7 @@
       <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
     </div>
     <button type="button" id="how" class="quiet" data-t="help"></button>
+    <button type="button" id="add-cd" class="quiet" data-t="add"></button>
     <button type="button" id="reset" class="quiet" data-t="reset" hidden></button>
   </div>
 </header>
@@ -45,6 +46,7 @@
 <div id="live" class="sr" aria-live="assertive"></div>
 
 <dialog id="card" closedby="any" aria-labelledby="card-title"></dialog>
+<dialog id="add" closedby="any" aria-labelledby="add-title"></dialog>
 <dialog id="help" closedby="any" aria-labelledby="help-title"></dialog>
 </body>
 </html>
