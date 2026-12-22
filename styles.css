@@ -2,7 +2,7 @@
   --wall: #efebe4; --ink: #1d1b19; --soft: #5b544b; --line: #cfc6b8;
   --terra: #a3482a;
   --serif: "Cormorant Garamond", Georgia, serif; --sans: "Manrope", system-ui, sans-serif;
-  --spine-h: 240px; --spine-w: 27px;
+  --spine-h: 240px; --spine-w: 26px;
 }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
@@ -48,7 +48,6 @@ input.name { width: 240px; max-width: 80%; user-select: text; }
 }
 .shelf:nth-child(2) h2 { background-position: 0 0, -420px -90px; }
 .shelf:nth-child(3) h2 { background-position: 0 0, -800px -170px; }
-.shelf:nth-child(4) h2 { background-position: 0 0, -150px -215px; }
 .case + .case .shelf h2 { background-size: auto, 1300px auto; }
 .shelf .name { border: 0; cursor: text; text-align: center; font: 500 11.5px/18px var(--sans); color: #35271b; background: #f6eedd; padding: 1px 10px; border-radius: 2px; box-shadow: 0 0 0 1.5px #a8843f, 0 1px 3px 1px #0007; }
 
@@ -142,7 +141,9 @@ html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 #toast button { background: #fff; color: var(--ink); border: 0; border-radius: 7px; padding: 5px 12px; font-weight: 600; }
 footer { padding: 36px 0 48px; color: var(--soft); font-size: .88rem; text-align: center; }
 
-@media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); row-gap: 24px; } }
+/* Twenty CDs to a shelf: slimmer spines where the two bookcases are narrower */
+@media (min-width: 1101px) and (max-width: 1280px) { :root { --spine-w: 22px; } .f-hand .spine { width: 20px; } }
+@media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); row-gap: 24px; } }
 @media (max-width: 640px) {
   body { padding: 0 12px; }
   .top > :first-child { flex: none; }

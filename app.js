@@ -11,7 +11,7 @@ const TEXT = {
     artist: 'Artiste', cdTitle: 'Titre', looking: 'Recherche de l’album…', foundIt: n => `Album trouvé : ${n}`,
     badLink: 'Ce n’est pas un lien d’album Spotify (open.spotify.com/album/…).', noAlbum: 'Spotify n’a pas répondu pour cet album. Vérifier le lien, ou l’effacer et indiquer le titre.', needTitle: 'Indiquer un lien ou un titre.',
     gone: 'CD retirés', restore: 'Remettre', undo: 'Annuler', made: 'Fait avec ❤️ par',
-    shelves: ['En haut à gauche', 'Au milieu à gauche', 'Plus bas à gauche', 'Tout en bas à gauche', 'En haut à droite', 'Au milieu à droite', 'En bas à droite, rangée du haut', 'En bas à droite, rangée du bas'],
+    shelves: ['En haut à gauche', 'Au milieu à gauche', 'En bas à gauche', 'En haut à droite', 'Au milieu à droite', 'En bas à droite'],
     genres: { reggae: 'Reggae', world: 'Musiques du monde', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'Chanson', soul: 'Soul et funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Bande originale', classical: 'Classique', cdr: 'Disque gravé ou vierge' },
     tracks: n => `${n} titre${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
     closeTip: 'Album proche sur Spotify', noneTip: 'Pas trouvé sur Spotify', blankTip: 'Contenu inconnu',
@@ -39,7 +39,7 @@ const TEXT = {
     artist: 'Artist', cdTitle: 'Title', looking: 'Looking up the album…', foundIt: n => `Album found: ${n}`,
     badLink: 'That isn’t a Spotify album link (open.spotify.com/album/…).', noAlbum: 'Spotify didn’t answer for this album. Check the link, or clear it and enter the title.', needTitle: 'Enter a link or a title.',
     gone: 'Removed CDs', restore: 'Put back', undo: 'Undo', made: 'Made with ❤️ by',
-    shelves: ['Upper left', 'Middle left', 'Lower left', 'Bottom left', 'Upper right', 'Middle right', 'Lower right, top row', 'Lower right, bottom row'],
+    shelves: ['Upper left', 'Middle left', 'Lower left', 'Upper right', 'Middle right', 'Lower right'],
     genres: { reggae: 'Reggae', world: 'World music', jazz: 'Jazz', hiphop: 'Hip-hop', chanson: 'French chanson', soul: 'Soul and funk', blues: 'Blues', rock: 'Rock', pop: 'Pop', soundtrack: 'Soundtrack', classical: 'Classical', cdr: 'Burned or blank disc' },
     tracks: n => `${n} track${n > 1 ? 's' : ''}`, time: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`,
     closeTip: 'Similar album on Spotify', noneTip: 'Not found on Spotify', blankTip: 'Contents unknown',
@@ -85,6 +85,18 @@ let t = TEXT[lang];
    mcd-order: CD ids per shelf; mcd-names: shelf names by position; mcd-added: CDs she
    added, shaped like those in cds.js; mcd-removed: ids of CDs taken off the shelves. */
 const list = k => { const v = loadJson(k, []); return Array.isArray(v) ? v : []; };
+// The page first had eight shelves, four to a bookcase: carry what was saved then over to
+// six, keeping each bookcase's CDs in order and spreading them evenly.
+if (load('mcd-shelves') !== '6') {
+  const order = loadJson('mcd-order', null), old = loadJson('mcd-names', null), cds = list('mcd-added');
+  if (Array.isArray(order) && order.length === 8) {
+    const spread = side => { const ids = side.flat(), n = Math.ceil(ids.length / 3); return [0, 1, 2].map(i => ids.slice(i * n, i * n + n)); };
+    save('mcd-order', JSON.stringify([...spread(order.slice(0, 4)), ...spread(order.slice(4))]));
+  }
+  if (old) save('mcd-names', JSON.stringify(Object.fromEntries([0, 1, 2, 4, 5, 6].map((from, to) => [to, old[from]]).filter(([, name]) => name))));
+  if (cds.length) save('mcd-added', JSON.stringify(cds.map(c => ({ ...c, shelf: [1, 2, 3, 3, 4, 5, 6, 6][c.shelf - 1] ?? 1 }))));
+  save('mcd-shelves', '6');
+}
 const names = { ...loadJson('mcd-names', {}) };
 let added = list('mcd-added').filter(c => c && Number.isFinite(c.id) && typeof c.title === 'string'
   && (!c.spotify || /^\w{22}$/.test(c.spotify)) && (!c.cover || /^[0-9a-f]{24}$/.test(c.cover)) && (!c.edge || /^#[0-9a-f]{6}$/.test(c.edge)));
@@ -135,7 +147,7 @@ function shelfEl(s, ids) {
 }
 function render(order) {
   const shelves = order.map((ids, s) => shelfEl(s, ids));
-  const cases = [shelves.slice(0, 4), shelves.slice(4)].map(list => {
+  const cases = [shelves.slice(0, 3), shelves.slice(3)].map(list => {
     const c = document.createElement('div'); c.className = 'case'; c.append(...list); return c;
   });
   $('#shelves').replaceChildren(...cases);
