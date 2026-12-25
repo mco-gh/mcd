@@ -7,7 +7,7 @@ test('open a CD, and its album starts playing', async ({ page }) => {
   const card = page.getByRole('dialog', { name: 'Allegria' });
   await expect(card.getByText('World music · 1982 · 10 tracks · 35 min')).toBeVisible();
   await expect(card.getByText('Player for spotify:album:7HyFsfldvhFh1RjN2D5Ocq')).toBeVisible();
-  expect(await page.evaluate(() => window.played)).toEqual(['spotify:album:7HyFsfldvhFh1RjN2D5Ocq']);
+  await expect.poll(() => page.evaluate(() => window.played)).toEqual(['spotify:album:7HyFsfldvhFh1RjN2D5Ocq']);
   await expect(card.getByRole('link', { name: 'Open in Spotify' })).toHaveAttribute('href', 'https://open.spotify.com/album/7HyFsfldvhFh1RjN2D5Ocq');
   await card.getByLabel('Start playing when a CD is opened').uncheck();
   await button(card, 'Close').click();
