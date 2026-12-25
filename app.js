@@ -154,7 +154,8 @@ function render(order) {
   labelShelves();
   saveOrder();
 }
-const labelShelves = () => t.shelves.forEach((_, s) => { $(`#s${s}`).innerHTML = `<button type="button" class="name" title="${t.rename}">${esc(shelfName(s))}</button>`; });
+const labelShelf = s => { $(`#s${s}`).innerHTML = `<button type="button" class="name" title="${t.rename}">${esc(shelfName(s))}</button>`; };
+const labelShelves = () => t.shelves.forEach((_, s) => labelShelf(s));
 function rename(s) {
   const h2 = $(`#s${s}`), input = document.createElement('input');
   input.className = 'name'; input.maxLength = 40; input.value = shelfName(s); input.placeholder = t.shelves[s]; input.ariaLabel = t.shelfName;
@@ -165,11 +166,12 @@ function rename(s) {
     // An empty name, or the built-in one, goes back to the name that follows the language.
     const name = input.value.trim();
     if (keep) { if (name && name !== t.shelves[s]) names[s] = name; else delete names[s]; save('mcd-names', Object.keys(names).length ? JSON.stringify(names) : null); }
-    labelShelves();
+    labelShelf(s); // only this one: the click that ended the edit may be on another shelf's name
     if (refocus) h2.firstChild.focus();
   };
   input.onblur = () => finish(true);
-  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) finish(true, true); else if (e.key === 'Escape') finish(false, true); };
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true, true); } // or Enter would press the name again
+    else if (e.key === 'Escape') finish(false, true); };
 }
 
 function setLang(next) {
