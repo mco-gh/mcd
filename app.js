@@ -2,7 +2,7 @@ import { CDS } from './cds.js';
 
 const TEXT = {
   fr: {
-    title: 'La musique de Migal', lede: n => `${n} CD, rangés comme à la maison.`,
+    title: 'La musique de Migal', prototype: 'Prototype', lede: n => `${n} CD, rangés comme à la maison.`,
     howMouse: 'Survoler un CD pour un aperçu, cliquer pour l’écouter, le glisser pour le ranger ailleurs.',
     howTouch: 'Toucher un CD pour l’écouter ; appuyer longuement puis glisser pour le ranger ailleurs.',
     reset: 'Rétablir l’ordre d’origine', resetDone: 'Ordre d’origine rétabli', rename: 'Renommer l’étagère', shelfName: 'Nom de l’étagère',
@@ -30,7 +30,7 @@ const TEXT = {
     moved: (t, s, p, n) => `${t} : ${s}, position ${p} sur ${n}`, cancelled: 'Déplacement annulé',
   },
   en: {
-    title: 'Migal’s Music', lede: n => `${n} CDs, shelved just like at home.`,
+    title: 'Migal’s Music', prototype: 'Prototype', lede: n => `${n} CDs, shelved just like at home.`,
     howMouse: 'Hover over a CD for a preview, click to listen, drag it to put it somewhere else.',
     howTouch: 'Tap a CD to listen; press and hold, then drag, to put it somewhere else.',
     reset: 'Restore original order', resetDone: 'Original order restored', rename: 'Rename shelf', shelfName: 'Shelf name',
